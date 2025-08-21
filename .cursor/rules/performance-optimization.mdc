@@ -1,0 +1,58 @@
+# Performance Optimization
+
+## Build Configuration
+- Vite config: [vite.config.ts](mdc:vite.config.ts)
+- TypeScript config: [tsconfig.json](mdc:tsconfig.json)
+- PostCSS config: [postcss.config.js](mdc:postcss.config.js)
+
+## Code Splitting
+- Use dynamic imports for route components
+- Implement lazy loading for non-critical components
+- Split vendor chunks for better caching
+- Use Suspense for async components
+
+## Vue Performance
+```vue
+<script setup lang="ts">
+// Use defineAsyncComponent for lazy loading
+import { defineAsyncComponent } from 'vue'
+
+const AsyncComponent = defineAsyncComponent(() => 
+  import('@/components/HeavyComponent.vue')
+)
+
+// Use shallowRef for large objects
+import { shallowRef } from 'vue'
+const largeData = shallowRef({})
+
+// Implement proper cleanup
+import { onUnmounted } from 'vue'
+onUnmounted(() => {
+  // Cleanup resources
+})
+</script>
+```
+
+## SVG Optimization
+- Implement proper cleanup in shape destructors
+- Use requestAnimationFrame for animations
+- Optimize SVG operations with batching
+- Implement virtual scrolling for large SVG canvases
+
+## Bundle Optimization
+- Tree-shake unused dependencies
+- Use proper import statements
+- Implement code splitting strategies
+- Optimize images and assets
+- Use compression for production builds
+
+## Best Practices
+- Monitor bundle size with build analysis
+- Implement proper error boundaries
+- Use Vue DevTools for performance profiling
+- Optimize re-renders with proper reactivity
+- Implement proper memory management
+description:
+globs:
+alwaysApply: false
+---

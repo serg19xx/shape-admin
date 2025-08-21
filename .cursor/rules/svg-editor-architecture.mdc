@@ -1,0 +1,34 @@
+# SVG Editor Architecture
+
+## Core SVG System
+The SVG editor is built around a modular shape system located in [src/svg-core/](mdc:src/svg-core/):
+
+### Shape Factory
+- [src/svg-core/shapeFactory/ShapeFactory.ts](mdc:src/svg-core/shapeFactory/ShapeFactory.ts) - Creates and manages different shape types
+
+### Shape Types
+- Base shape: [src/svg-core/shapes/Shape.ts](mdc:src/svg-core/shapes/Shape.ts)
+- Specific shapes: Circle, Ellipse, Line, Path, Polygon, Rect, Freehand, Smooth, Composite
+- Type definitions: [src/svg-core/types/ShapeTypes.ts](mdc:src/svg-core/types/ShapeTypes.ts)
+- JSON serialization: [src/svg-core/types/ShapeJSON.ts](mdc:src/svg-core/types/ShapeJSON.ts)
+
+### Utilities
+- ID generation: [src/svg-core/utils/IDGenerator.ts](mdc:src/svg-core/utils/IDGenerator.ts)
+
+## Editor Components
+- Main editor: [src/views/EditorView.vue](mdc:src/views/EditorView.vue)
+- Element editor: [src/components/ElementEditor.vue](mdc:src/components/ElementEditor.vue)
+- Shape toolbar: [src/components/ShapeToolbar.vue](mdc:src/components/ShapeToolbar.vue)
+- Property panel: [src/components/ShapePropertypanel.vue](mdc:src/components/ShapePropertypanel.vue)
+
+## Development Guidelines
+- All shapes must extend the base Shape class
+- Use SVG.js for DOM manipulation and SVG operations
+- Implement proper cleanup in shape destructors
+- Use TypeScript interfaces for shape properties
+- Follow the factory pattern for shape creation
+- Implement JSON serialization for all shapes
+description:
+globs:
+alwaysApply: false
+---

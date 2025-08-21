@@ -1,4 +1,5 @@
 export type ShapeType =
+  | 'select'
   | 'rect'
   | 'circle'
   | 'ellipse'

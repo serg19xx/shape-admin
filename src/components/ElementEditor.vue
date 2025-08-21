@@ -134,14 +134,14 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SVG } from '@svgdotjs/svg.js'
+import { SVG, Svg, Element, Line, Path, Polygon, Rect, Circle, Ellipse } from '@svgdotjs/svg.js'
 import '@svgdotjs/svg.draggable.js'
 import ShapeToolbar from './ShapeToolbar.vue'
 import ShapePropertypanel from './ShapePropertypanel.vue'
 import { FreehandShape } from '@/svg-core/shapes/FreehandShape'
 import type { ShapeType } from '@/svg-core/types/ShapeTypes'
 import type { Shape } from '@/svg-core/shapes/Shape'
-import type { Point } from '@/svg-core/types/Point'
+import type { Point } from '@/svg-core/shapes/PolygonShape'
 import { RectShape } from '@/svg-core/shapes/RectShape'
 import { CircleShape } from '@/svg-core/shapes/CircleShape'
 import { EllipseShape } from '@/svg-core/shapes/EllipseShape'
@@ -156,13 +156,13 @@ const { t } = useI18n()
 
 const canvasContainer = ref<HTMLElement | null>(null)
 const svgCanvas = ref<Svg | null>(null)
-const activeTool = ref<ShapeType | null>(null)
+const activeTool = ref<ShapeType>('select')
 const selectedShape = ref<Shape | null>(null)
 const shapes = ref<Shape[]>([])
 
 // Состояние для freehand
 const isDrawing = ref(false)
-const currentFreehandPath = ref<{ element: SVGElement | null; shape: FreehandShape | null }>({
+const currentFreehandPath = ref<{ element: Path | null; shape: FreehandShape | null }>({
   element: null,
   shape: null,
 })
@@ -172,15 +172,15 @@ const isDrawingLine = ref(false)
 const isDrawingPath = ref(false)
 const isDrawingPolygon = ref(false)
 
-const currentLine = ref<{ element: SVGElement | null; shape: LineShape | null }>({
+const currentLine = ref<{ element: Line | null; shape: LineShape | null }>({
   element: null,
   shape: null,
 })
-const currentPath = ref<{ element: SVGElement | null; shape: PathShape | null }>({
+const currentPath = ref<{ element: Path | null; shape: PathShape | null }>({
   element: null,
   shape: null,
 })
-const currentPolygon = ref<{ element: SVGElement | null; shape: PolygonShape | null }>({
+const currentPolygon = ref<{ element: Polygon | null; shape: PolygonShape | null }>({
   element: null,
   shape: null,
 })
@@ -233,46 +233,47 @@ function createShape(point: Point) {
 
   const id = IDGenerator.generate(activeTool.value)
   let shape: Shape | null = null
-  let element: SVGElement | null = null
+  let element: Element | null = null
 
   switch (activeTool.value) {
     case 'rect':
-      shape = new RectShape(id, 'Rectangle', 0, 0)
+      shape = new RectShape(id, 'Rectangle', 100, 100)
       shape.x = point.x
       shape.y = point.y
       element = svgCanvas.value
-        .rect()
+        .rect(100, 100)
         .move(point.x, point.y)
         .fill(shape.fill)
         .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
         .attr('data-id', id)
         .attr('data-type', 'rect')
+        .addClass('svg-element')
       break
 
     case 'circle':
-      shape = new CircleShape(id, 'Circle', 0)
-      shape.x = point.x
-      shape.y = point.y
+      shape = new CircleShape(id, 'Circle', 'circle', 25, point.x, point.y)
       element = svgCanvas.value
-        .circle()
-        .move(point.x, point.y)
+        .circle(50)
+        .move(point.x - 25, point.y - 25)
         .fill(shape.fill)
         .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
         .attr('data-id', id)
         .attr('data-type', 'circle')
+        .addClass('svg-element')
       break
 
     case 'ellipse':
-      shape = new EllipseShape(id, 'Ellipse', 0, 0)
+      shape = new EllipseShape(id, 'Ellipse', 25, 25)
       shape.x = point.x
       shape.y = point.y
       element = svgCanvas.value
-        .ellipse()
-        .move(point.x, point.y)
+        .ellipse(50, 50)
+        .move(point.x - 25, point.y - 25)
         .fill(shape.fill)
         .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
         .attr('data-id', id)
         .attr('data-type', 'ellipse')
+        .addClass('svg-element')
       break
   }
 
@@ -286,11 +287,30 @@ function handleMouseDown(event: MouseEvent) {
   if (!svgCanvas.value || !activeTool.value) return
   const point = getCanvasPoint(event)
 
+  // Проверяем, кликнули ли мы по существующему элементу
+  const target = event.target as Element
+  if (target && target.hasClass && target.hasClass('svg-element')) {
+    const elementId = target.attr('data-id')
+    if (elementId) {
+      const shape = shapes.value.find(s => s.id === elementId)
+      if (shape) {
+        selectedShape.value = shape
+        return
+      }
+    }
+  }
+
   switch (activeTool.value) {
+    case 'select':
+      // В режиме выбора ничего не рисуем
+      return
+
     case 'rect':
     case 'circle':
     case 'ellipse':
       createShape(point)
+      // После создания фигуры переключаемся в режим выбора
+      activeTool.value = 'select'
       return
 
     case 'freehand':
@@ -306,6 +326,7 @@ function handleMouseDown(event: MouseEvent) {
           .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
           .attr('data-id', id)
           .attr('data-type', 'freehand')
+          .addClass('svg-element')
 
         currentFreehandPath.value = { element, shape }
       }
@@ -315,13 +336,14 @@ function handleMouseDown(event: MouseEvent) {
       if (!isDrawingLine.value) {
         isDrawingLine.value = true
         const id = IDGenerator.generate('line')
-        const shape = new LineShape(id, 'Line', point)
+        const shape = new LineShape(id, 'Line', point.x, point.y, point.x, point.y)
 
         const element = svgCanvas.value
           .line(point.x, point.y, point.x, point.y)
           .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
           .attr('data-id', id)
           .attr('data-type', 'line')
+          .addClass('svg-element')
 
         currentLine.value = { element, shape }
       }
@@ -340,6 +362,7 @@ function handleMouseDown(event: MouseEvent) {
           .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
           .attr('data-id', id)
           .attr('data-type', 'path')
+          .addClass('svg-element')
 
         currentPath.value = { element, shape }
       }
@@ -358,6 +381,7 @@ function handleMouseDown(event: MouseEvent) {
           .stroke({ color: shape.strokeColor, width: shape.strokeWidth })
           .attr('data-id', id)
           .attr('data-type', 'polygon')
+          .addClass('svg-element')
 
         currentPolygon.value = { element, shape }
       }
@@ -377,8 +401,8 @@ function handleMouseMove(event: MouseEvent) {
   if (isDrawingLine.value && currentLine.value.element && currentLine.value.shape) {
     currentLine.value.shape.endPoint = point
     currentLine.value.element.plot(
-      currentLine.value.shape.startPoint.x,
-      currentLine.value.shape.startPoint.y,
+      currentLine.value.shape.x1,
+      currentLine.value.shape.y1,
       point.x,
       point.y
     )
@@ -391,7 +415,8 @@ function handleMouseMove(event: MouseEvent) {
 
   if (isDrawingPolygon.value && currentPolygon.value.element && currentPolygon.value.shape) {
     currentPolygon.value.shape.updateLastPoint(point)
-    currentPolygon.value.element.plot(currentPolygon.value.shape.points)
+    const pointsArray = currentPolygon.value.shape.points.flatMap(p => [p.x, p.y])
+    currentPolygon.value.element.plot(pointsArray)
   }
 }
 
@@ -401,6 +426,8 @@ function handleMouseUp() {
     selectedShape.value = currentFreehandPath.value.shape
     isDrawing.value = false
     currentFreehandPath.value = { element: null, shape: null }
+    // Переключаемся в режим выбора после завершения рисования
+    activeTool.value = 'select'
   }
 
   if (isDrawingLine.value && currentLine.value.shape && currentLine.value.element) {
@@ -408,6 +435,8 @@ function handleMouseUp() {
     selectedShape.value = currentLine.value.shape
     isDrawingLine.value = false
     currentLine.value = { element: null, shape: null }
+    // Переключаемся в режим выбора после завершения рисования
+    activeTool.value = 'select'
   }
 
   if (isDrawingPath.value && currentPath.value.shape && currentPath.value.element) {
@@ -415,6 +444,8 @@ function handleMouseUp() {
     selectedShape.value = currentPath.value.shape
     isDrawingPath.value = false
     currentPath.value = { element: null, shape: null }
+    // Переключаемся в режим выбора после завершения рисования
+    activeTool.value = 'select'
   }
 }
 
@@ -424,6 +455,8 @@ function handleDoubleClick(event: MouseEvent) {
     selectedShape.value = currentPolygon.value.shape
     isDrawingPolygon.value = false
     currentPolygon.value = { element: null, shape: null }
+    // Переключаемся в режим выбора после завершения рисования
+    activeTool.value = 'select'
   }
 }
 
@@ -443,7 +476,7 @@ watch(
     if (!svgCanvas.value) return
 
     shapes.value.forEach((shape) => {
-      const element = svgCanvas.value?.findOne(`[data-id="${shape.id}"]`) as SVGElement
+      const element = svgCanvas.value?.findOne(`[data-id="${shape.id}"]`) as Element
       if (!element) return
 
       const isSelected = shape.id === newShape?.id

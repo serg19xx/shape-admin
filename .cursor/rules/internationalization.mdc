@@ -1,0 +1,47 @@
+# Internationalization Standards
+
+## I18n Configuration
+- Main i18n setup: [src/i18n/index.ts](mdc:src/i18n/index.ts)
+- Language switching implemented in [src/App.vue](mdc:src/App.vue)
+
+## Usage Guidelines
+- Always use the `useI18n()` composable in Vue components
+- Use the `t()` function for all user-facing text
+- Never hardcode text strings in templates
+- Use translation keys that are descriptive and hierarchical
+
+## Component Example
+```vue
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+const { t, locale, availableLocales } = useI18n()
+
+function switchLanguage(lang: string) {
+  locale.value = lang
+}
+</script>
+
+<template>
+  <div>
+    <h1>{{ t('editor.title') }}</h1>
+    <button @click="switchLanguage('en')">{{ t('common.english') }}</button>
+  </div>
+</template>
+```
+
+## Translation Key Structure
+- Use dot notation for hierarchical keys
+- Group related translations (e.g., `nav.home`, `nav.login`)
+- Use descriptive keys that indicate context
+- Maintain consistency across components
+
+## Best Practices
+- Keep translation keys short but descriptive
+- Use pluralization when needed
+- Implement fallback translations
+- Consider RTL language support for future expansion
+description:
+globs:
+alwaysApply: false
+---

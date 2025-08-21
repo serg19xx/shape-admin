@@ -1,0 +1,75 @@
+# Vue.js TypeScript Development Standards
+
+## Core Technologies
+This project uses Vue 3 with TypeScript, Vite, Pinia, Vue Router, Vue I18n, Tailwind CSS, and SVG.js for SVG manipulation.
+
+## File Structure
+- Main entry: [src/main.ts](mdc:src/main.ts)
+- App component: [src/App.vue](mdc:src/App.vue)
+- Router configuration: [src/router/index.ts](mdc:src/router/index.ts)
+- Internationalization: [src/i18n/index.ts](mdc:src/i18n/index.ts)
+- SVG core system: [src/svg-core/](mdc:src/svg-core/)
+
+## Code Style Requirements
+- Use Vue 3 Composition API with `<script setup lang="ts">`
+- Always use TypeScript for type safety
+- Use functional components and avoid classes
+- Use descriptive variable names with auxiliary verbs (isLoading, hasError)
+- Use named exports for functions
+- Use interfaces over types for better extensibility
+- Avoid enums; use const maps instead
+
+## Component Structure
+```vue
+<script setup lang="ts">
+// Imports first
+import { ref, computed } from 'vue'
+import type { ComponentProps } from '@/types'
+
+// Props and emits
+interface Props {
+  title: string
+  isVisible?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  isVisible: false
+})
+
+const emit = defineEmits<{
+  update: [value: string]
+  close: []
+}>()
+
+// Reactive state
+const isLoading = ref(false)
+const errorMessage = ref('')
+
+// Computed properties
+const displayTitle = computed(() => props.title.toUpperCase())
+
+// Methods
+function handleSubmit() {
+  // Implementation
+}
+</script>
+
+<template>
+  <!-- Template content -->
+</template>
+
+## Styling Guidelines
+- Use Tailwind CSS for styling
+- Implement mobile-first responsive design
+- Use Headless UI components when available
+- Follow BEM-like naming for custom CSS classes
+
+## Performance Best Practices
+- Use dynamic imports for route components
+- Implement lazy loading for non-critical components
+- Use VueUse utilities for common reactive patterns
+- Optimize SVG operations with proper cleanup
+description:
+globs:
+alwaysApply: false
+---

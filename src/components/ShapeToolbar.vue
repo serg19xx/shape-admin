@@ -8,6 +8,7 @@ const { t } = useI18n()
 const activeTool = ref(null)
 
 const tools = [
+  { name: 'select', icon: 'mdi:cursor-pointer', label: t('editor.tools.select') },
   { name: 'rectangle', icon: 'gis:rectangle-pt', label: t('editor.tools.rectangle') },
   { name: 'circle', icon: 'charm:circle', label: t('editor.tools.circle') },
   { name: 'ellipse', icon: 'fluent-mdl2:ellipse', label: t('editor.tools.ellipse') },

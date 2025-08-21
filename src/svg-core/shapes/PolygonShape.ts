@@ -42,4 +42,10 @@ export class PolygonShape extends Shape {
   clear() {
     this.points = []
   }
+
+  updateLastPoint(point: Point) {
+    if (this.points.length > 0) {
+      this.points[this.points.length - 1] = point
+    }
+  }
 }

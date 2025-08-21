@@ -1,0 +1,53 @@
+# Tailwind CSS Styling Guidelines
+
+## Configuration
+- Tailwind config: [tailwind.config.js](mdc:tailwind.config.js)
+- Main CSS: [src/assets/main.css](mdc:src/assets/main.css)
+- Base styles: [src/assets/base.css](mdc:src/assets/base.css)
+
+## Design System
+- Primary color scheme: primary-400, primary-600, primary-700
+- Neutral colors: neutral-700, neutral-800, neutral-900
+- Text colors: white for dark theme
+- Hover states: hover:text-primary-400, hover:bg-neutral-700
+
+## Component Styling Patterns
+```vue
+<template>
+  <!-- Container with responsive design -->
+  <div class="min-h-screen bg-neutral-900 text-white">
+    <!-- Header with flex layout -->
+    <header class="bg-neutral-800 border-b border-neutral-700">
+      <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <!-- Navigation -->
+        <nav class="flex gap-4">
+          <RouterLink class="hover:text-primary-400">Link</RouterLink>
+        </nav>
+        
+        <!-- Buttons -->
+        <button class="bg-primary-600 px-4 py-2 rounded hover:bg-primary-700">
+          Button
+        </button>
+      </div>
+    </header>
+  </div>
+</template>
+```
+
+## Responsive Design
+- Use mobile-first approach
+- Implement responsive breakpoints: sm:, md:, lg:, xl:
+- Use flex and grid for layouts
+- Ensure proper spacing with padding and margin utilities
+
+## Best Practices
+- Use semantic class names
+- Group related styles together
+- Use consistent spacing scale
+- Implement proper focus states
+- Use CSS custom properties for theme values
+- Maintain accessibility with proper contrast ratios
+description:
+globs:
+alwaysApply: false
+---

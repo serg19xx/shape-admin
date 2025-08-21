@@ -1,0 +1,38 @@
+# Authentication and Routing
+
+## Router Configuration
+- Main router: [src/router/index.ts](mdc:src/router/index.ts)
+- Authentication views: [src/views/auth/](mdc:src/views/auth/)
+- Navigation guards implemented for protected routes
+
+## Route Structure
+```typescript
+{
+  path: '/protected-route',
+  name: 'protected',
+  component: () => import('@/views/ProtectedView.vue'),
+  meta: { requiresAuth: true }
+}
+```
+
+## Authentication Views
+- Login: [src/views/auth/LoginView.vue](mdc:src/views/auth/LoginView.vue)
+- Register: [src/views/auth/RegisterView.vue](mdc:src/views/auth/RegisterView.vue)
+- Reset Password: [src/views/auth/ResetPasswordView.vue](mdc:src/views/auth/ResetPasswordView.vue)
+
+## Navigation Guards
+- Implement route-level authentication checks
+- Redirect unauthenticated users to login
+- Use meta fields to mark protected routes
+- Handle authentication state in Pinia stores
+
+## Best Practices
+- Use dynamic imports for route components
+- Implement proper loading states
+- Handle authentication errors gracefully
+- Use consistent error handling patterns
+- Implement proper logout functionality
+description:
+globs:
+alwaysApply: false
+---

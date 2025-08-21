@@ -1,6 +1,7 @@
 // PathShape.ts
 import { Shape } from './Shape'
 import type { Point } from './PolygonShape'
+import type { PathShapeJSON } from '../types/ShapeJSON'
 
 export class PathShape extends Shape {
   points: Point[]
@@ -44,5 +45,26 @@ export class PathShape extends Shape {
 
   clear() {
     this.points = []
+  }
+
+  toJSON() {
+    return {
+      ...super.toJSON(),
+      points: this.points,
+      strokeColor: this.strokeColor,
+      strokeWidth: this.strokeWidth,
+    }
+  }
+
+  static fromJSON(json: PathShapeJSON): PathShape {
+    const path = new PathShape(
+      json.id,
+      json.name,
+      json.points,
+      json.strokeColor,
+      json.strokeWidth,
+    )
+    Object.assign(path, json)
+    return path
   }
 }

@@ -1,0 +1,70 @@
+# State Management with Pinia
+
+## Store Structure
+- Counter store example: [src/stores/counter.ts](mdc:src/stores/counter.ts)
+- Use Pinia for global state management
+- Implement stores for authentication, editor state, and user preferences
+
+## Store Pattern
+```typescript
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+export const useExampleStore = defineStore('example', () => {
+  // State
+  const count = ref(0)
+  const isLoading = ref(false)
+  
+  // Getters
+  const doubleCount = computed(() => count.value * 2)
+  
+  // Actions
+  function increment() {
+    count.value++
+  }
+  
+  async function fetchData() {
+    isLoading.value = true
+    try {
+      // API call
+    } finally {
+      isLoading.value = false
+    }
+  }
+  
+  return {
+    count,
+    isLoading,
+    doubleCount,
+    increment,
+    fetchData
+  }
+})
+
+## Usage in Components
+```vue
+<script setup lang="ts">
+import { useExampleStore } from '@/stores/example'
+
+const store = useExampleStore()
+
+// Access state
+const count = store.count
+
+// Call actions
+function handleIncrement() {
+  store.increment()
+}
+</script>
+```
+
+## Best Practices
+- Use composition API style stores
+- Implement proper loading and error states
+- Use TypeScript for store interfaces
+- Keep stores focused and single-purpose
+- Implement proper cleanup in store actions
+description:
+globs:
+alwaysApply: false
+---
