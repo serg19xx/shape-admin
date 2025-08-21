@@ -1,0 +1,43 @@
+import { Shape } from './Shape'
+import type { Point } from './PolygonShape'
+
+export class FreehandShape extends Shape {
+  points: Point[]
+
+  constructor(
+    id: string,
+    name: string,
+    points: Point[] = [],
+    strokeColor = '#000000',
+    strokeWidth = 1,
+  ) {
+    super(id, name, 'freehand')
+    this.points = points
+    this.strokeColor = strokeColor
+    this.strokeWidth = strokeWidth
+  }
+
+  get d(): string {
+    if (this.points.length === 0) return ''
+
+    const [first, ...rest] = this.points
+    return `M ${first.x} ${first.y} ` + rest.map((point) => `L ${point.x} ${point.y}`).join(' ')
+  }
+
+  renderSVG(): string {
+    return `<path
+      d="${this.d}"
+      stroke="${this.strokeColor}"
+      stroke-width="${this.strokeWidth}"
+      fill="none"
+    />`
+  }
+
+  addPoint(point: Point) {
+    this.points.push(point)
+  }
+
+  clear() {
+    this.points = []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "./node_modules/@vue/tsconfig/tsconfig.dom.json",
+  "exclude": ["src/**/__tests__/*"],
+  "compilerOptions": {
+    //"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+
+    "baseUrl": ".", // ← ОБЯЗАТЕЛЬНО
+    "paths": {
+      "@/*": ["src/*"] // ← убираем ./ перед src
+    },
+    "types": ["vite/client"]
+  },
+  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"]
+}
